@@ -1,0 +1,2621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprehensive Claims Denial Assistant</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f9fafb;
+            color: #1f2937;
+        }
+
+        header {
+            background: linear-gradient(to right, #3b82f6, #2563eb);
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header-title {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .header-title h1 {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .category-nav {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            padding: 1rem 2rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .category-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .category-btn.active {
+            background-color: white;
+            color: #2563eb;
+            border-color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .category-btn i {
+            font-size: 1.25rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-title i {
+            color: #3b82f6;
+        }
+
+        .card-subtitle {
+            color: #6b7280;
+            margin-top: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-section {
+            background: linear-gradient(to right, #eff6ff, #dbeafe);
+            border: 2px solid #93c5fd;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .required {
+            color: #ef4444;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .auto-filled {
+            background-color: #dbeafe !important;
+            border-color: #3b82f6 !important;
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .radio-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .radio-label input {
+            margin-right: 0.5rem;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .radio-label i {
+            color: #3b82f6;
+            margin-right: 0.5rem;
+        }
+
+        .info-box {
+            padding: 1.25rem 1.5rem;
+            border-radius: 0.75rem;
+            margin-top: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: start;
+            gap: 1rem;
+        }
+
+        .info-box-amber {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border: 2px solid #fbbf24;
+            color: #92400e;
+        }
+
+        .info-box i {
+            font-size: 1.5rem;
+            margin-top: 0.125rem;
+        }
+
+        .import-section {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border: 2px solid #86efac;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .import-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #166534;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            background-color: white;
+            border: 2px dashed #86efac;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            color: #166534;
+        }
+
+        .file-input-label:hover {
+            background-color: #f0fdf4;
+            border-color: #22c55e;
+        }
+
+        .file-input-label i {
+            font-size: 1.5rem;
+        }
+
+        #excelFileInput {
+            display: none;
+        }
+
+        .import-status {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            display: none;
+        }
+
+        .import-status.success {
+            background-color: #d1fae5;
+            border: 2px solid #10b981;
+            color: #065f46;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .import-status.error {
+            background-color: #fee2e2;
+            border: 2px solid #ef4444;
+            color: #991b1b;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .claim-selector-wrapper {
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .claim-selector-wrapper.show {
+            display: block;
+        }
+
+        .claim-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #86efac;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .fill-btn {
+            width: 100%;
+            padding: 0.875rem;
+            background-color: #22c55e;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .fill-btn:hover {
+            background-color: #16a34a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+        }
+
+        .question-box {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 2px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .question-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, #3b82f6, #8b5cf6);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .question-box:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .question-box:hover::before {
+            opacity: 1;
+        }
+
+        .question-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 0.875rem;
+            margin-right: 0.75rem;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+        }
+
+        .question-text {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .question-textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.75rem;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            background-color: #ffffff;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .question-textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            background-color: #ffffff;
+        }
+
+        .question-textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        .suggestion-dropdown {
+            position: absolute;
+            background: white;
+            border: 2px solid #3b82f6;
+            border-top: none;
+            border-radius: 0 0 0.5rem 0.5rem;
+            max-height: 300px;
+            overflow-y: auto;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: none;
+        }
+
+        .suggestion-dropdown.show {
+            display: block;
+        }
+
+        .suggestion-item {
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        .suggestion-item:hover {
+            background-color: #eff6ff;
+        }
+
+        .suggestion-item.active {
+            background-color: #dbeafe;
+        }
+
+        .suggestion-code {
+            font-weight: 700;
+            color: #1f2937;
+            margin-right: 0.5rem;
+        }
+
+        .suggestion-description {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .suggestion-wrapper {
+            position: relative;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: #374151;
+            border: 2px solid #d1d5db;
+        }
+
+        .btn-secondary:hover {
+            background-color: #f9fafb;
+            border-color: #9ca3af;
+        }
+
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2563eb;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-success {
+            background-color: #16a34a;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #15803d;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .copy-btn {
+            font-size: 0.9rem;
+            color: #3b82f6;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background-color: #eff6ff;
+        }
+
+        .floating-actions {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            z-index: 100;
+        }
+
+        .action-btn {
+            background-color: #16a34a;
+            color: white;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .action-btn:hover {
+            background-color: #15803d;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .action-btn.history-btn {
+            background-color: #3b82f6;
+        }
+
+        .action-btn.history-btn:hover {
+            background-color: #2563eb;
+        }
+
+        .action-btn.update-excel-btn {
+    background-color: #f59e0b;
+        }
+
+        .action-btn.update-excel-btn:hover {
+    background-color: #d97706;
+        }
+
+        .import-status.info {
+    background-color: #dbeafe;
+    border: 2px solid #3b82f6;
+    color: #1e40af;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+        }
+
+        .cpt-input {
+            flex: 1;
+            max-width: 100%;
+        }
+
+        .add-cpt-btn {
+            flex-shrink: 0;
+        }
+
+        .cpt-dynamic-row {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .remove-cpt-btn {
+            flex-shrink: 0;
+            min-width: 42px;
+            height: 42px;
+            padding: 0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            width: 90%;
+            max-width: 900px;
+            max-height: 85vh;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 2px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to right, #3b82f6, #2563eb);
+            color: white;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .modal-close:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-body {
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .history-search {
+            margin-bottom: 1.5rem;
+        }
+
+        .history-item {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 2px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+
+        .history-item:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .history-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.375rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-success {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .history-detail {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .history-detail-item {
+            font-size: 0.875rem;
+        }
+
+        .history-detail-label {
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        .history-comment {
+            background-color: #f9fafb;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            margin-top: 1rem;
+            white-space: pre-wrap;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .no-history {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+
+        .no-history i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #d1d5db;
+        }
+
+        @media (max-width: 768px) {
+            .category-nav {
+                flex-direction: column;
+            }
+            
+            .category-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .floating-actions {
+                bottom: 1rem;
+                right: 1rem;
+            }
+
+            .action-btn {
+                padding: 0.75rem 1rem;
+            }
+
+            .modal-content {
+                width: 95%;
+                max-height: 90vh;
+            }
+
+            .modal-body {
+                padding: 1rem;
+            }
+
+            .history-detail {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<script src="secure_frontend_integration.js"></script>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="header-title">
+                <h1>RCM Comment Generator Pro</h1>
+            </div>
+            <nav class="category-nav">
+                <button class="category-btn" data-category="Not Received Claims" onclick="selectCategory('Not Received Claims')">
+                    <i class="fas fa-inbox"></i>
+                    Not Received Claims
+                </button>
+                <button class="category-btn" data-category="Paid Claims" onclick="selectCategory('Paid Claims')">
+                    <i class="fas fa-check-circle"></i>
+                    Paid Claims
+                </button>
+                <button class="category-btn active" data-category="In Process Claims" onclick="selectCategory('In Process Claims')">
+                    <i class="fas fa-hourglass-half"></i>
+                    In Process Claims
+                </button>
+                <button class="category-btn" data-category="Denied Claims" onclick="selectCategory('Denied Claims')">
+                    <i class="fas fa-times-circle"></i>
+                    Denied Claims
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="basicInfoStep" class="card">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <i class="fas fa-file-medical"></i>
+                    <span id="categoryTitle">In Process Claims - Enter Information</span>
+                </h2>
+                <p class="card-subtitle">Enter the details from your call with the insurance company</p>
+            </div>
+
+            <!-- Excel Import Section -->
+            <div class="import-section">
+                <h3 class="import-title">
+                    <i class="fas fa-file-excel"></i>
+                    Quick Import from Excel
+                </h3>
+                <div class="file-input-wrapper">
+                    <label for="excelFileInput" class="file-input-label">
+                        <i class="fas fa-upload"></i>
+                        <span>Choose Excel File (.xlsx, .xls)</span>
+                    </label>
+                    <input type="file" id="excelFileInput" accept=".xlsx, .xls" onchange="handleFileUpload(event)">
+                </div>
+                <div id="importStatus" class="import-status"></div>
+                <div id="claimSelector" class="claim-selector-wrapper">
+                    <select id="claimSelect" class="claim-select">
+                        <option value="">-- Select a claim to auto-fill --</option>
+                    </select>
+                    <button onclick="fillClaimData()" class="fill-btn">
+                        <i class="fas fa-magic"></i> Auto-Fill Claim Data
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 style="margin-bottom: 1rem; color: #1f2937; font-size: 1.1rem;">Claim Information</h3>
+                <div class="form-row">
+                    <div class="form-group" id="claimidGroup">
+                        <label class="form-label">Claim ID</label>
+                        <input type="text" id="claimId" class="form-input" placeholder="e.g., CLM-2025-001">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Patient Name</label>
+                        <input type="text" id="patientName" class="form-input" placeholder="e.g., John Smith">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Claim Amount</label>
+                        <input type="number" id="claimAmount" class="form-input" placeholder="e.g., 4500.00" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Policy Number</label>
+                        <input type="text" id="policyNumber" class="form-input" placeholder="e.g., POL-12345">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div id="dosGroup" class="form-group">
+                        <label class="form-label">Date of Service</label>
+                        <input type="date" id="dos" class="form-input">
+                    </div>
+                    <div id="processedDateGroup" class="form-group hidden">
+                        <label class="form-label">Processed Date</label>
+                        <input type="date" id="processeddate" class="form-input">
+                    </div>
+                    <div class="form-group" id="processetimeGroup">
+                        <label class="form-label">Processing Time</label>
+                        <input type="text" id="processetime" class="form-input" placeholder="Enter processing time....">
+                    </div>
+                </div>
+                <div class="form-group" id="receiveddateGroup">
+                    <label class="form-label">Received Date</label>
+                    <input type="date" id="receiveddate" class="form-input">
+                </div>
+
+                <div class="form-row">
+                    <div id="cmaGroup" class="form-group hidden">
+                        <label class="form-label">Claim Mail Address</label>
+                        <input type="text" id="cma" class="form-input" placeholder="e.g., 7 Clyde Road, Somerset, NJ 08873">
+                    </div>
+                    <div id="payeridGroup" class="form-group hidden">
+                        <label class="form-label">Electronic Payer ID</label>
+                        <input type="text" id="payerid" class="form-input" placeholder="e.g., PYID-2026-002">
+                    </div>
+                    <div id="paidamntGroup" class="form-group hidden">
+                        <label class="form-label">Paid Amount</label>
+                        <input type="number" id="paidamnt" class="form-input" placeholder="Enter paid amount...">
+                    </div>
+                    <div id="praGroup" class="form-group hidden">
+                        <label class="form-label">Patient Responsibility Amount</label>
+                        <input type="number" id="pra" class="form-input" placeholder="Enter patient responsibility amount...">
+                    </div>
+                    <div id="allowamntGroup" class="form-group hidden">
+                        <label class="form-label">Allowable Amount</label>
+                        <input type="number" id="allowamnt" class="form-input" placeholder="Enter Allowable amount...">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div id="checkNumberGroup" class="form-group hidden">
+                        <label class="form-label">Check Number</label>
+                        <input type="text" id="checkNumber" class="form-input" placeholder="Enter check number...">
+                    </div>
+
+                    <div id="ptGroup" class="form-group hidden">
+                        <label class="form-label">Payment Type (Bulk or Single)</label>
+                        <input type="text" id="pt" class="form-input" placeholder="e.g., Bulk or Single">
+                    </div>
+                </div>
+
+                <div id="paymentMethodGroup" class="form-group hidden">
+                    <label class="form-label">Payment Method</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="paymentMethod" value="eft" checked>
+                            <i class="fas fa-globe"></i>
+                            EFT
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="paymentMethod" value="paperCheck">
+                            <i class="fas fa-money-check"></i>
+                            Paper Check
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="paymentMethod" value="vcc">
+                            <i class="fas fa-credit-card"></i>
+                            Virtual Credit Card
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Insurance Company</label>
+                    <input type="text" id="insuranceCompany" class="form-input" placeholder="Enter insurance company name">
+                </div>
+
+                <div class="form-group" id="checkCashedGroup" style="display: none;">
+                    <label class="form-label">Has the check been cashed?</label>
+
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="checkCashedStatus" value="Yes">
+                            Yes
+                        </label>
+
+                        <label class="radio-label">
+                            <input type="radio" name="checkCashedStatus" value="No" checked>
+                            No
+                        </label>
+                    </div>
+
+                    <div id="checkCashedDateGroup" class="hidden" style="margin-top: 0.75rem;">
+                        <label class="form-label">Check Cashed Date</label>
+                        <input type="date" id="checkCashedDate" class="form-input">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Status Obtain Method</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="contactMethod" value="Online Portal" checked>
+                            <i class="fas fa-globe"></i>
+                            Online Portal
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="contactMethod" value="Chat">
+                            <i class="fas fa-comments"></i>
+                            Chat
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="contactMethod" value="EOB">
+                            <i class="fas fa-file-invoice"></i>
+                            EOB
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="contactMethod" value="IVR">
+                            <i class="fas fa-robot"></i>
+                            IVR
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="contactMethod" value="Call">
+                            <i class="fas fa-phone"></i>
+                            Call
+                        </label>
+                    </div>
+                </div>
+
+                <div id="onlinePortalFields">
+                    
+                </div>
+
+                <div id="chatFields" class="hidden">
+                    <div class="form-group">
+                        <label class="form-label">Chat Reference Number</label>
+                        <input type="text" id="chatReference" class="form-input" placeholder="e.g., CHT-123456789">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Agent/Representative Name</label>
+                        <input type="text" id="agentName" class="form-input" placeholder="e.g., John Smith">
+                    </div>
+                </div>
+
+                <div id="eobFields" class="hidden">
+                    <div class="form-group">
+                        <label class="form-label">EOB Date</label>
+                        <input type="date" id="eobDate" class="form-input">
+                    </div>
+                </div>
+
+                <div id="ivrFields" class="hidden">
+                    <div class="form-group">
+                        <label class="form-label">IVR Reference Number</label>
+                        <input type="text" id="ivrReference" class="form-input" placeholder="e.g., IVR-123456789">
+                    </div>
+                </div>
+
+                <div id="callFields" class="hidden">
+                    <div class="form-group">
+                        <label class="form-label">Call Reference Number</label>
+                        <input type="text" id="callReference" class="form-input" placeholder="e.g., CALL-123456789">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Agent/Representative Name</label>
+                        <input type="text" id="callAgentName" class="form-input" placeholder="e.g., John Smith">
+                    </div>
+                </div>
+
+                <div id="cptGroup" class="form-group">
+                    <label class="form-label">CPT Code(s)</label>
+                    
+                    <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem;">
+                        <input
+                            type="text"
+                            class="form-input cpt-input"
+                            name="cptCodes[]"
+                            placeholder="Enter CPT Code (e.g., 99283)"
+                        />
+                        <button
+                            type="button"
+                            class="btn btn-primary add-cpt-btn"
+                            title="Add another CPT code"
+                            style="min-width: 42px; height: 42px; padding: 0;"
+                        >
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+
+                    <div id="cptContainer"></div>
+                </div>
+
+                <div class="form-group" id="tfcsGroup">
+                    <label class="form-label">Timely filing period for a claim submission</label>
+                    <input type="text" id="tfcs" class="form-input" placeholder="Enter Timely filing period for a claim submission..">
+                </div>
+
+                <div id="denialCodeGroup" class="form-group hidden">
+                    <label class="form-label">Denial/Adjustment Reason Code (CARC)</label>
+                    <div class="suggestion-wrapper">
+                        <input type="text" id="searchCode" class="form-input" placeholder="Search by code or description..." autocomplete="off">
+                        <div id="suggestionDropdown" class="suggestion-dropdown"></div>
+                    </div>
+                    <input type="hidden" id="denialCode">
+                </div>
+
+                <div class="form-group" id="additionalNoteGroup">
+                    <label class="form-label">Additional Notes / Additional Information</label>
+                    <textarea id="additionalNote" class="form-textarea" rows="3" placeholder="Enter additional information..."></textarea>
+                </div>
+
+                <div class="btn-group">
+                    <button id="nextToQuestionsBtn" class="btn btn-primary">
+                        Next: Generate Comment
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="questionsStep" class="card hidden">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <i class="fas fa-question-circle"></i>
+                    Answer Questions
+                </h2>
+                <p class="card-subtitle" id="questionsSubtitle"></p>
+                <div id="denialCodeInfo" class="info-box info-box-amber"></div>
+            </div>
+
+            <div id="questionsContainer"></div>
+
+            <div id="additionalNoteSection" class="form-section" style="margin-top: 2rem;">
+                <div class="form-group">
+                    <label class="form-label">Additional Notes / Additional Information</label>
+                    <textarea id="additionalNoteQuestions" class="form-textarea" rows="3" placeholder="Enter additional information..."></textarea>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button id="backToBasicBtn" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Back
+                </button>
+                <button id="generateCommentBtn" class="btn btn-success">
+                    <i class="fas fa-magic"></i>
+                    Generate Comment
+                </button>
+            </div>
+        </div>
+
+        <div id="reviewStep" class="card hidden">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <i class="fas fa-check-square"></i>
+                    Review Generated Comment
+                </h2>
+                <p class="card-subtitle">Review and edit the auto-generated comment before saving</p>
+            </div>
+
+            <div class="form-group">
+                <div class="comment-header">
+                    <label class="form-label">Generated Comment</label>
+                    <button id="copyCommentBtn" class="copy-btn">
+                        <i class="fas fa-copy"></i>
+                        Copy to Clipboard
+                    </button>
+                </div>
+                <textarea id="generatedComment" class="form-textarea" rows="15" style="font-family: monospace; font-size: 0.875rem;"></textarea>
+            </div>
+
+            <div class="btn-group">
+                <button id="backToQuestionsBtn" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Edit
+                </button>
+                <button id="saveWorkLogBtn" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    Save Work Log
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="floating-actions">
+        <button id="historyBtn" class="action-btn history-btn hidden">
+            <i class="fas fa-history"></i>
+            <span id="historyText">View History</span>
+        </button>
+        <button id="exportBtn" class="action-btn hidden">
+        <i class="fas fa-file-excel"></i>
+        <span id="exportText">Export Claims</span>
+        </button>
+        <button id="updateExcelBtn" class="action-btn update-excel-btn hidden">
+        <i class="fas fa-sync-alt"></i>
+        <span>Update Excel File</span>
+        </button>
+</div>
+
+    <div id="historyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">
+                    <i class="fas fa-history"></i>
+                    Claims History
+                </h2>
+                <button class="modal-close" onclick="closeHistoryModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="history-search">
+                    <input 
+                        type="text" 
+                        id="historySearchInput" 
+                        class="form-input" 
+                        placeholder="Search by Claim ID, Patient Name, or Insurance Company..."
+                    >
+                </div>
+                <div id="historyContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const denialCodeQuestions = {
+            "0": {
+                code: "0",
+                description: "None",
+                questions: [
+                    "No need",
+                    "No need",
+                    "No need",
+                    "No need"
+                ]
+            },
+            "1": {
+                code: "1",
+                description: "Deductible Amount",
+                questions: [
+                    "What is the patient's total annual deductible amount?",
+                    "How much of the deductible has been met to date?",
+                    "What is the remaining deductible balance?",
+                    "What is the benefit year/period for this deductible?"
+                ]
+            },
+            "2": {
+                code: "2",
+                description: "Coinsurance Amount",
+                questions: [
+                    "What is the coinsurance percentage?",
+                    "What is the patient's coinsurance responsibility for this service?",
+                    "Has the patient met their out-of-pocket maximum?"
+                ]
+            }
+        };
+
+        const currentUser = {
+            fullName: "Claims Analyst"
+        };
+
+        let currentCategory = 'In Process Claims';
+        let workedClaims = [];
+        let importedClaims = [];
+        let formData = {
+            claimId: '',
+            patientName: '',
+            claimAmount: 0,
+            policyNumber: '',
+            insuranceCompany: '',
+            contactMethod: 'Online Portal',
+            chatReference: '',
+            eobDate: '',
+            ivrReference: '',
+            callReference: '',
+            agentName: '',
+            callAgentName: '',
+            denialCode: '',
+            searchCode: '',
+            dos: '',
+            processetime: '',
+            cma: '',
+            paidamnt: '',
+            pra: '',
+            allowamnt: '',
+            checkNumber: '',
+            pt: '',
+            tfcs: '',
+            payerid: '',
+            receiveddate: '',
+            checkCashedStatus: 'No',
+            checkCashedDate: '',
+            paymentMethod: 'eft',
+            processeddate: '',
+            cptCodes: [],
+            additionalNote: '',
+            answers: {},
+            generatedComment: ''
+        };
+
+        const categoryFields = {
+            'Not Received Claims': {
+                showDOS: true,
+                showProcessedDate: false,
+                showDenialCode: false,
+                showCPT: true,
+                showCMA: true,
+                showPayerId: true,
+                showTfCs: true,
+                showPRA: false,
+                showCheckNumber: false,
+                showPT: false,
+                showPaymentMethod: false,
+                showCheckCashed: false,
+                showClaimId: false,
+                showProcesseTime: false,
+                showReceivedDate: false,
+                requiredFields: ['claimId', 'patientName', 'claimAmount', 'policyNumber', 'insuranceCompany', 'dos','cma','payerid','tfcs']
+            },
+            'Paid Claims': {
+                showDOS: true,
+                showProcessedDate: true,
+                showDenialCode: false,
+                showCPT: true,
+                showCMA: false,
+                showPaidAmnt: true,
+                showPRA: true,
+                showAllowAmnt: true,
+                showCheckNumber: true,
+                showPT: true,
+                showPaymentMethod: true,
+                showCheckCashed: true,
+                showClaimId: true,
+                showProcesseTime: false,
+                showReceivedDate: false,
+                requiredFields: ['claimId', 'patientName', 'claimAmount', 'policyNumber', 'insuranceCompany', 'dos', 'processeddate','paidamnt','pra','allowamnt','checkNumber','pt','paymentMethod']
+            },
+            'In Process Claims': {
+                showDOS: true,
+                showProcessedDate: false,
+                showCPT: true,
+                showCMA: false,
+                showPRA: false,
+                showCheckNumber: false,
+                showPT: false,
+                showPaymentMethod: false,
+                showCheckCashed: false,
+                showProcesseTime: true,
+                showReceivedDate: true,
+                showClaimId: true,
+                requiredFields: ['claimId', 'patientName', 'claimAmount', 'policyNumber', 'insuranceCompany', 'dos','processetime','receiveddate']
+            },
+            'Denied Claims': {
+                showDOS: true,
+                showProcessedDate: true,
+                showDenialCode: true,
+                showCPT: true,
+                showCMA: false,
+                showPRA: false,
+                showCheckNumber: false,
+                showPT: false,
+                showPaymentMethod: false,
+                showCheckCashed: false,
+                showClaimId: true,
+                showSearchCode: true,
+                showProcesseTime: false,
+                showReceivedDate: false,
+                requiredFields: ['claimId', 'patientName', 'claimAmount', 'policyNumber', 'insuranceCompany', 'dos', 'processeddate', 'denialCode','searchCode']
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            loadWorkedClaims();
+            updateExportButton();
+            setupSuggestions();
+            updateFormFieldsVisibility();
+        });
+
+        function loadWorkedClaims() {
+            const stored = localStorage.getItem('workedClaims');
+            if (stored) {
+                workedClaims = JSON.parse(stored);
+                const now = new Date().getTime();
+                const twentyFourHours = 24 * 60 * 60 * 1000;
+                
+                workedClaims = workedClaims.filter(claim => {
+                    const claimTime = new Date(claim.date).getTime();
+                    return (now - claimTime) < twentyFourHours;
+                });
+                
+                saveWorkedClaims();
+            }
+        }
+
+        function saveWorkedClaims() {
+            localStorage.setItem('workedClaims', JSON.stringify(workedClaims));
+        }
+
+        function selectCategory(category) {
+            currentCategory = category;
+            
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('data-category') === category) {
+                    btn.classList.add('active');
+                }
+            });
+
+            document.getElementById('categoryTitle').textContent = `${category} - Enter Information`;
+            updateFormFieldsVisibility();
+            resetForm();
+            showStep('basicInfoStep');
+        }
+
+        function updateFormFieldsVisibility() {
+            const config = categoryFields[currentCategory];
+            
+            document.getElementById('dosGroup').classList.toggle('hidden', !config.showDOS);
+            document.getElementById('claimidGroup').classList.toggle('hidden', !config.showClaimId);
+            document.getElementById('processetimeGroup').classList.toggle('hidden', !config.showProcesseTime);
+            document.getElementById('cmaGroup').classList.toggle('hidden', !config.showCMA);
+            document.getElementById('paidamntGroup').classList.toggle('hidden', !config.showPaidAmnt);
+            document.getElementById('praGroup').classList.toggle('hidden', !config.showPRA);
+            document.getElementById('allowamntGroup').classList.toggle('hidden', !config.showAllowAmnt);
+            document.getElementById('tfcsGroup').classList.toggle('hidden', !config.showTfCs);
+            document.getElementById('receiveddateGroup').classList.toggle('hidden', !config.showReceivedDate);
+            document.getElementById('payeridGroup').classList.toggle('hidden', !config.showPayerId);
+            document.getElementById('checkNumberGroup').classList.toggle('hidden', !config.showCheckNumber);
+            document.getElementById('ptGroup').classList.toggle('hidden', !config.showPT);
+            document.getElementById('paymentMethodGroup').classList.toggle('hidden', !config.showPaymentMethod);
+            document.getElementById('processedDateGroup').classList.toggle('hidden', !config.showProcessedDate);
+            document.getElementById('denialCodeGroup').classList.toggle('hidden', !config.showDenialCode);
+            document.getElementById('cptGroup').classList.toggle('hidden', !config.showCPT);
+            
+            const additionalNoteGroup = document.getElementById('additionalNoteGroup');
+            if (currentCategory === 'Denied Claims') {
+                additionalNoteGroup.classList.add('hidden');
+            } else {
+                additionalNoteGroup.classList.remove('hidden');
+            }
+            
+            const checkCashedGroup = document.getElementById('checkCashedGroup');
+            if (config.showCheckCashed) {
+                checkCashedGroup.style.display = 'block';
+            } else {
+                checkCashedGroup.style.display = 'none';
+            }
+        }
+
+        function setupSuggestions() {
+            const searchInput = document.getElementById('searchCode');
+            const dropdown = document.getElementById('suggestionDropdown');
+            const hiddenInput = document.getElementById('denialCode');
+            let selectedIndex = -1;
+            let suggestions = [];
+
+            searchInput.addEventListener('input', function () {
+                const filter = this.value.toLowerCase().trim();
+
+                suggestions = filter === ''
+                    ? Object.values(denialCodeQuestions)
+                    : Object.values(denialCodeQuestions).filter(code =>
+                        code.code.toLowerCase().includes(filter) ||
+                        code.description.toLowerCase().includes(filter)
+                    );
+
+                if (suggestions.length === 0) {
+                    dropdown.classList.remove('show');
+                    return;
+                }
+
+                dropdown.innerHTML = suggestions.map((code, index) => `
+                    <div class="suggestion-item" data-index="${index}" data-code="${code.code}">
+                        <span class="suggestion-code">${code.code}</span>
+                        <span class="suggestion-description">${code.description}</span>
+                    </div>
+                `).join('');
+
+                dropdown.classList.add('show');
+                selectedIndex = -1;
+            });
+
+            searchInput.addEventListener('keydown', function (e) {
+                const items = dropdown.querySelectorAll('.suggestion-item');
+
+                if (!dropdown.classList.contains('show') || items.length === 0) return;
+
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    selectedIndex = (selectedIndex + 1) % items.length;
+                    updateSelection(items);
+
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    selectedIndex = selectedIndex <= 0 ? items.length - 1 : selectedIndex - 1;
+                    updateSelection(items);
+
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (selectedIndex >= 0) {
+                        selectSuggestion(suggestions[selectedIndex]);
+                    } else if (items.length === 1) {
+                        selectSuggestion(suggestions[0]);
+                    }
+
+                } else if (e.key === 'Escape') {
+                    dropdown.classList.remove('show');
+                    selectedIndex = -1;
+                }
+            });
+
+            dropdown.addEventListener('click', function (e) {
+                const item = e.target.closest('.suggestion-item');
+                if (!item) return;
+
+                const index = parseInt(item.getAttribute('data-index'));
+                selectSuggestion(suggestions[index]);
+            });
+
+            function updateSelection(items) {
+                items.forEach((item, index) => {
+                    item.classList.toggle('active', index === selectedIndex);
+                });
+                
+                if (selectedIndex >= 0 && items[selectedIndex]) {
+                    items[selectedIndex].scrollIntoView({ block: 'nearest' });
+                }
+            }
+
+            function selectSuggestion(code) {
+                searchInput.value = `${code.code} - ${code.description}`;
+                hiddenInput.value = code.code;
+                dropdown.classList.remove('show');
+                selectedIndex = -1;
+            }
+
+            document.addEventListener('click', function(e) {
+                if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+                    dropdown.classList.remove('show');
+                    selectedIndex = -1;
+                }
+            });
+
+            searchInput.addEventListener('focus', function () {
+                suggestions = Object.values(denialCodeQuestions);
+
+                dropdown.innerHTML = suggestions.map((code, index) => `
+                    <div class="suggestion-item" data-index="${index}" data-code="${code.code}">
+                        <span class="suggestion-code">${code.code}</span>
+                        <span class="suggestion-description">${code.description}</span>
+                    </div>
+                `).join('');
+
+                dropdown.classList.add('show');
+                selectedIndex = -1;
+            });
+        }
+
+        function setupEventListeners() {
+            document.querySelectorAll('input[name="contactMethod"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    formData.contactMethod = this.value;
+                    updateMethodFields(this.value);
+                });
+            });
+
+            document.querySelectorAll('input[name="paymentMethod"]').forEach(radio => {
+                radio.addEventListener('change', function() {
+                    formData.paymentMethod = this.value;
+                });
+            });
+
+            document.querySelectorAll('input[name="checkCashedStatus"]').forEach(radio => {
+                radio.addEventListener('change', function () {
+                    const dateGroup = document.getElementById('checkCashedDateGroup');
+                    const dateInput = document.getElementById('checkCashedDate');
+
+                    if (this.value === 'Yes') {
+                        dateGroup.classList.remove('hidden');
+                    } else {
+                        dateGroup.classList.add('hidden');
+                        dateInput.value = '';
+                    }
+                });
+            });
+
+            document.getElementById('nextToQuestionsBtn').addEventListener('click', handleBasicInfoSubmit);
+            document.getElementById('backToBasicBtn').addEventListener('click', () => showStep('basicInfoStep'));
+            document.getElementById('generateCommentBtn').addEventListener('click', generateComment);
+            document.getElementById('backToQuestionsBtn').addEventListener('click', () => {
+                if (currentCategory === 'Denied Claims') {
+                    showStep('questionsStep');
+                } else {
+                    showStep('basicInfoStep');
+                }
+            });
+            document.getElementById('copyCommentBtn').addEventListener('click', copyToClipboard);
+            document.getElementById('saveWorkLogBtn').addEventListener('click', saveWorkLog);
+            document.getElementById('exportBtn').addEventListener('click', exportToExcel);
+            document.getElementById('historyBtn').addEventListener('click', openHistoryModal);
+            document.getElementById('historySearchInput').addEventListener('input', filterHistory);
+            document.getElementById('updateExcelBtn').addEventListener('click', downloadUpdatedExcel);
+
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.add-cpt-btn')) {
+                    const container = document.getElementById('cptContainer');
+                    
+                    const row = document.createElement('div');
+                    row.className = 'cpt-dynamic-row';
+                    
+                    row.innerHTML = `
+                        <input
+                            type="text"
+                            class="form-input cpt-input"
+                            name="cptCodes[]"
+                            placeholder="Enter CPT Code"
+                        />
+                        <button type="button" class="btn btn-secondary remove-cpt-btn" title="Remove CPT code">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    `;
+                    
+                    container.appendChild(row);
+                }
+                
+                if (e.target.closest('.remove-cpt-btn')) {
+                    e.target.closest('.cpt-dynamic-row').remove();
+                }
+            });
+        }
+
+        function updateMethodFields(method) {
+            document.getElementById('onlinePortalFields').classList.add('hidden');
+            document.getElementById('chatFields').classList.add('hidden');
+            document.getElementById('eobFields').classList.add('hidden');
+            document.getElementById('ivrFields').classList.add('hidden');
+            document.getElementById('callFields').classList.add('hidden');
+
+            if (method === 'Chat') {
+                document.getElementById('chatFields').classList.remove('hidden');
+            } else if (method === 'EOB') {
+                document.getElementById('eobFields').classList.remove('hidden');
+            } else if (method === 'IVR') {
+                document.getElementById('ivrFields').classList.remove('hidden');
+            } else if (method === 'Call') {
+                document.getElementById('callFields').classList.remove('hidden');
+            }
+        }
+
+        function showStep(stepId) {
+            document.getElementById('basicInfoStep').classList.add('hidden');
+            document.getElementById('questionsStep').classList.add('hidden');
+            document.getElementById('reviewStep').classList.add('hidden');
+            
+            document.getElementById(stepId).classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function resetForm() {
+            formData = {
+                claimId: '',
+                patientName: '',
+                claimAmount: 0,
+                policyNumber: '',
+                insuranceCompany: '',
+                contactMethod: 'Online Portal',
+                chatReference: '',
+                eobDate: '',
+                ivrReference: '',
+                callReference: '',
+                agentName: '',
+                callAgentName: '',
+                denialCode: '',
+                searchCode: '',
+                dos: '',
+                processetime: '',
+                cma: '',
+                paidamnt: '',
+                pra: '',
+                allowamnt: '',
+                tfcs: '',
+                checkNumber: '',
+                pt: '',
+                payerid: '',
+                receiveddate:'',
+                checkCashedStatus: 'No',
+                checkCashedDate: '',
+                paymentMethod: 'eft',
+                processeddate: '',
+                cptCodes: [],
+                additionalNote: '',
+                answers: {},
+                generatedComment: ''
+            };
+
+            document.getElementById('claimId').value = '';
+            document.getElementById('patientName').value = '';
+            document.getElementById('claimAmount').value = '';
+            document.getElementById('policyNumber').value = '';
+            document.getElementById('insuranceCompany').value = '';
+            document.getElementById('dos').value = '';
+            document.getElementById('processetime').value = '';
+            document.getElementById('cma').value = '';
+            document.getElementById('paidamnt').value = '';
+            document.getElementById('pra').value = '';
+            document.getElementById('allowamnt').value = '';
+            document.getElementById('tfcs').value = '';
+            document.getElementById('receiveddate').value = '';
+            document.getElementById('checkNumber').value = '';
+            document.getElementById('pt').value = '';
+            document.getElementById('payerid').value = '';
+            document.getElementById('checkCashedDate').value = '';
+            document.getElementById('processeddate').value = '';
+            document.getElementById('chatReference').value = '';
+            document.getElementById('eobDate').value = '';
+            document.getElementById('ivrReference').value = '';
+            document.getElementById('callReference').value = '';
+            document.getElementById('agentName').value = '';
+            document.getElementById('callAgentName').value = '';
+            document.getElementById('searchCode').value = '';
+            document.getElementById('denialCode').value = '';
+            document.getElementById('additionalNote').value = '';
+            document.getElementById('cptContainer').innerHTML = '';
+            document.querySelector('input[name="contactMethod"][value="Online Portal"]').checked = true;
+            document.querySelector('input[name="paymentMethod"][value="eft"]').checked = true;
+            document.querySelector('input[name="checkCashedStatus"][value="No"]').checked = true;
+            document.getElementById('checkCashedDateGroup').classList.add('hidden');
+            updateMethodFields('Online Portal');
+            
+            // Reset import section
+            document.getElementById('excelFileInput').value = '';
+            document.getElementById('importStatus').className = 'import-status';
+            document.getElementById('importStatus').innerHTML = '';
+            document.getElementById('claimSelector').classList.remove('show');
+            importedClaims = [];
+        }
+
+        function handleBasicInfoSubmit() {
+            const config = categoryFields[currentCategory];
+            
+            formData.claimId = document.getElementById('claimId').value.trim();
+            formData.patientName = document.getElementById('patientName').value.trim();
+            formData.claimAmount = parseFloat(document.getElementById('claimAmount').value);
+            formData.policyNumber = document.getElementById('policyNumber').value.trim();
+            formData.insuranceCompany = document.getElementById('insuranceCompany').value.trim();
+            formData.additionalNote = document.getElementById('additionalNote').value.trim();
+            
+            if (config.showDOS) {
+                formData.dos = document.getElementById('dos').value;
+            }
+            if (config.showClaimId) {
+                formData.claimId = document.getElementById('claimId').value;
+            }
+
+            if (config.showProcesseTime) {
+                formData.processetime = document.getElementById('processetime').value;
+            }
+
+            if (config.showCMA) {
+                formData.cma = document.getElementById('cma').value.trim();
+            }
+            if (config.showPaidAmnt) {
+                formData.paidamnt = document.getElementById('paidamnt').value.trim();
+            }
+
+            if (config.showPRA) {
+                formData.pra = document.getElementById('pra').value.trim();
+            }
+            if (config.showAllowAmnt) {
+                formData.allowamnt = document.getElementById('allowamnt').value.trim();
+            }
+
+            if (config.showTfCs) {
+                formData.tfcs = document.getElementById('tfcs').value.trim();
+            }
+            if (config.showReceivedDate) {
+                formData.receiveddate = document.getElementById('receiveddate').value.trim();
+            }
+
+            if (config.showPayerId) {
+                formData.payerid = document.getElementById('payerid').value.trim();
+            }
+            
+            if (config.showCheckNumber) {
+                formData.checkNumber = document.getElementById('checkNumber').value.trim();
+            }
+
+            if (config.showPT) {
+                formData.pt = document.getElementById('pt').value.trim();
+            }
+
+            if (config.showCheckCashed) {
+                const checkedRadio = document.querySelector('input[name="checkCashedStatus"]:checked');
+                formData.checkCashedStatus = checkedRadio ? checkedRadio.value : 'No';
+                
+                if (formData.checkCashedStatus === 'Yes') {
+                    formData.checkCashedDate = document.getElementById('checkCashedDate').value;
+                } else {
+                    formData.checkCashedDate = '';
+                }
+            }
+
+            if (config.showPaymentMethod) {
+                const selectedPayment = document.querySelector('input[name="paymentMethod"]:checked');
+                formData.paymentMethod = selectedPayment ? selectedPayment.value : 'eft';
+            }
+            
+            if (config.showProcessedDate) {
+                formData.processeddate = document.getElementById('processeddate').value;
+            }
+            
+            if (config.showSearchCode) {
+                formData.searchCode = document.getElementById('searchCode').value;
+            }
+            
+            if (config.showDenialCode) {
+                formData.denialCode = document.getElementById('denialCode').value.trim();
+                formData.denialCodeDisplay = document.getElementById('searchCode').value.trim();
+            }
+
+            formData.chatReference = document.getElementById('chatReference').value.trim();
+            formData.eobDate = document.getElementById('eobDate').value;
+            formData.ivrReference = document.getElementById('ivrReference').value.trim();
+            formData.callReference = document.getElementById('callReference').value.trim();
+            formData.agentName = document.getElementById('agentName').value.trim();
+            formData.callAgentName = document.getElementById('callAgentName').value.trim();
+
+            const cptInputs = document.querySelectorAll('input[name="cptCodes[]"]');
+            const cptCodes = [];
+            cptInputs.forEach(input => {
+                const code = input.value.trim();
+                if (code) {
+                    cptCodes.push(code);
+                }
+            });
+            formData.cptCodes = cptCodes;
+
+            if (config.showDenialCode && formData.denialCode && formData.denialCode !== '0') {
+                renderQuestionsStep();
+                showStep('questionsStep');
+            } else {
+                generateCommentWithoutQuestions();
+            }
+        }
+
+        function generateCommentWithoutQuestions() {
+            const today = new Date().toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            const time = new Date().toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            });
+
+            let comment = '';
+
+            if (formData.contactMethod === 'Call' && formData.callAgentName) {
+                comment += `Rep- ${formData.callAgentName} `;
+            } else if (formData.contactMethod === 'Chat' && formData.agentName) {
+                comment += `Rep- ${formData.agentName} `;
+            }
+
+            if (formData.contactMethod === 'Call' && formData.callReference) {
+                comment += `called to ${formData.insuranceCompany}(${formData.callReference})`;
+            } else if (formData.contactMethod === 'Chat' && formData.chatReference) {
+                comment += `chat with ${formData.insuranceCompany}(${formData.chatReference})`;
+            } else if (formData.contactMethod === 'IVR' && formData.ivrReference) {
+                comment += `As per the IVR, ref # ${formData.ivrReference}`;
+            } else if (formData.contactMethod === 'Online Portal') {
+                comment += `Checked via ${formData.insuranceCompany} portal`;
+            } else if (formData.contactMethod === 'EOB') {
+                comment += `As per ${formData.insuranceCompany}, reviewed EOB`;
+                if (formData.eobDate) {
+                    const eobDateFormatted = new Date(formData.eobDate)
+                        .toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+                    comment += ` dated ${eobDateFormatted}`;
+                }
+            }
+
+            comment += ` `;
+
+            if (currentCategory === 'Paid Claims') {
+                comment += `, claim was paid`;
+                
+                if (formData.processeddate) {
+                    const processedDateFormatted = new Date(formData.processeddate)
+                        .toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+                    comment += `, paid date ${processedDateFormatted}`;
+                }
+                
+                if (formData.claimAmount) {
+                    comment += `, claim amount $ ${parseFloat(formData.claimAmount).toFixed(2)}`;
+                }
+
+                if (formData.paidamnt) {
+                    comment += `, paid amount $ ${parseFloat(formData.paidamnt).toFixed(2)}`;
+                }
+                
+                if (formData.pra) {
+                    comment += `, patient responsibility amount $ ${parseFloat(formData.pra).toFixed(2)}`;
+                }
+
+                if (formData.allowamnt) {
+                    comment += `, patient allowable amount $ ${parseFloat(formData.allowamnt).toFixed(2)}`;
+                }
+                
+                if (formData.pt) {
+                    comment += `, amount $ ${formData.pt.toLowerCase()} `;
+                }
+                
+                if (formData.cptCodes && formData.cptCodes.length > 0) {
+                    comment += `, CPT# ${formData.cptCodes.join(', ')}`;
+                }
+                
+                if (formData.checkNumber) {
+                    comment += `, check# ${formData.checkNumber}`;
+                }
+                
+                if (formData.checkCashedStatus === 'Yes' && formData.checkCashedDate) {
+                    const cashedDate = new Date(formData.checkCashedDate)
+                        .toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+                    comment += `, check cash date ${cashedDate}`;
+                }
+                
+                if (formData.claimId) {
+                    comment += `, claim# ${formData.claimId}`;
+                }
+                
+                comment += `. DOS# ${formData.dos}.`;
+                
+                if (formData.additionalNote && formData.additionalNote.trim()) {
+                    comment += ` ${formData.additionalNote.trim()}`;
+                }
+            }
+            else if (currentCategory === 'Not Received Claims') {
+                comment += `, claim has not been received by the insurance company. Verified the payer ID: ${formData.payerid}. TFL is ${formData.tfcs}. DOS#${formData.dos}.`;
+                
+                if (formData.cma) {
+                    comment += ` Claim mailing address: ${formData.cma}.`;
+                }
+                
+                if (formData.cptCodes && formData.cptCodes.length > 0) {
+                    comment += formData.cptCodes.length === 1
+                        ? ` CPT Code: ${formData.cptCodes[0]}.`
+                        : ` CPT Codes: ${formData.cptCodes.join(', ')}.`;
+                }
+                
+                if (formData.additionalNote && formData.additionalNote.trim()) {
+                    comment += ` ${formData.additionalNote.trim()}.`;
+                }
+            }
+            else if (currentCategory === 'In Process Claims') {
+                comment += `, claim is currently in process. Claim received date is ${formData.receiveddate}, Claim turnaround time is ${formData.processetime},`;
+                
+                if (formData.cptCodes && formData.cptCodes.length > 0) {
+                    comment += formData.cptCodes.length === 1
+                        ? ` CPT Code: ${formData.cptCodes[0]}.`
+                        : ` CPT Codes: ${formData.cptCodes.join(', ')}.`;
+                }
+
+                if (formData.claimId) {
+                    comment += `, claim# ${formData.claimId}`;
+                }
+                
+                comment += `. DOS# ${formData.dos}.`;
+                
+                if (formData.additionalNote && formData.additionalNote.trim()) {
+                    comment += ` ${formData.additionalNote.trim()}.`;
+                }
+            }
+
+            comment += `\n\nDocumented by: ${currentUser.fullName}`;
+
+            formData.generatedComment = comment;
+            document.getElementById('generatedComment').value = comment;
+
+            showStep('reviewStep');
+        }
+
+        function renderQuestionsStep() {
+            const denialInfo = denialCodeQuestions[formData.denialCode];
+            
+            document.getElementById('questionsSubtitle').textContent = 
+                `Answer the following questions based on your conversation with ${formData.insuranceCompany}`;
+            
+            document.getElementById('denialCodeInfo').innerHTML = `
+                <i class="fas fa-info-circle" style="color: #f59e0b;"></i>
+                <div>
+                    <strong style="font-size: 1.05rem;">Denial Code ${formData.denialCode}:</strong>
+                    <span style="margin-left: 0.5rem;">${denialInfo.description}</span>
+                </div>
+            `;
+
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            denialInfo.questions.forEach((question, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-box';
+                questionDiv.innerHTML = `
+                    <div class="question-text">
+                        <span class="question-number">${index + 1}</span>
+                        <span>${question}</span>
+                    </div>
+                    <textarea 
+                        id="answer_${index}" 
+                        rows="4" 
+                        class="question-textarea" 
+                        placeholder="Enter the information provided by the insurance company..."
+                    >${formData.answers[index] || ''}</textarea>
+                `;
+                container.appendChild(questionDiv);
+
+                document.getElementById(`answer_${index}`).addEventListener('input', function() {
+                    formData.answers[index] = this.value;
+                });
+            });
+
+            const additionalNoteQuestions = document.getElementById('additionalNoteQuestions');
+            if (additionalNoteQuestions) {
+                additionalNoteQuestions.value = formData.additionalNote || '';
+                
+                additionalNoteQuestions.addEventListener('input', function() {
+                    formData.additionalNote = this.value;
+                });
+            }
+        }
+
+        function generateComment() {
+            const today = new Date().toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            const time = new Date().toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            });
+
+            let comment = '';
+
+            if (currentCategory === 'Denied Claims') {
+                comment += ``;
+                
+                if (formData.contactMethod === 'Call' && formData.callAgentName) {
+                    comment += `Rep- ${formData.callAgentName} called to ${formData.insuranceCompany}`;
+                } else if (formData.contactMethod === 'Online Portal') {
+                    comment += `Checked via ${formData.insuranceCompany} portal`;
+                } else if (formData.contactMethod === 'Chat' && formData.agentName) {
+                    comment += `Rep- ${formData.agentName}`;
+                } else if (formData.contactMethod === 'EOB' && formData.eobDate) {
+                    comment += `Checking through EOB(${formData.eobDate}) to ${formData.insuranceCompany}`;
+                } else if (formData.contactMethod === 'IVR' && formData.ivrReference) {
+                    comment += `Spoke to ${formData.insuranceCompany}, ref # ${formData.ivrReference}`;
+                }
+                
+                if (formData.contactMethod === 'Call' && formData.callReference) {
+                    comment += `(${formData.callReference})`;
+                } else if (formData.contactMethod === 'Chat' && formData.chatReference) {
+                    comment += ` (${formData.chatReference}) chat with ${formData.insuranceCompany}`;
+                }
+                
+                comment += ` on ${today} at ${time}, Claim DOS is ${formData.dos} and Claim ID is ${formData.claimId}.`;
+                
+                const denialInfo = denialCodeQuestions[formData.denialCode];
+                if (denialInfo) {
+                    comment += ` The claim was denied on ${formData.processeddate} under Claim Adjustment Reason Code ${formData.denialCode} (${denialInfo.description}),`;
+                } else {
+                    comment += ` The claim was denied on ${formData.processeddate} under Claim Adjustment Reason Code ${formData.searchCode},`;
+                }
+
+                if (formData.cptCodes && formData.cptCodes.length > 0) {
+                    comment += formData.cptCodes.length === 1
+                        ? ` Claim CPT Code is ${formData.cptCodes[0]},`
+                        : ` Claim CPT Codes are ${formData.cptCodes.join(', ')},`;
+                }
+
+                if (denialInfo && denialInfo.questions) {
+                    const answeredQuestions = denialInfo.questions
+                        .map((q, idx) => ({ question: q, answer: formData.answers[idx], index: idx }))
+                        .filter(item => item.answer && item.answer.trim());
+
+                    if (answeredQuestions.length > 0) {
+                        answeredQuestions.forEach((item, idx) => {
+                            const sentence = createNaturalSentence(item.question, item.answer, idx === 0);
+                            comment += ` ${sentence}.`;
+                        });
+                    }
+                }
+                
+                const additionalNoteQuestions = document.getElementById('additionalNoteQuestions');
+                if (additionalNoteQuestions && additionalNoteQuestions.value.trim()) {
+                    comment += ` ${additionalNoteQuestions.value.trim()}`;
+                }
+            }
+
+            comment += `\n\nNext Steps: Review all documentation and determine if claim can be corrected and resubmitted, or if an appeal is necessary.`;
+            comment += `\n\nDocumented by: ${currentUser.fullName}`;
+
+            formData.generatedComment = comment;
+            document.getElementById('generatedComment').value = comment;
+
+            showStep('reviewStep');
+        }
+
+        function createNaturalSentence(question, answer, isFirst) {
+            const questionLower = question.toLowerCase().trim().replace(/\?$/, '');
+            const answerText = answer.trim();
+            
+            let sentence = '';
+            
+            if (questionLower.match(/^what (is|was|are|were) (the |a |an )?/)) {
+                const subject = questionLower.replace(/^what (is|was|are|were) (the |a |an )?/, '');
+                sentence = isFirst ? `As per claim that the ${subject} is ${answerText}` : `The ${subject} is ${answerText}`;
+            } else if (questionLower.startsWith('when ')) {
+                sentence = isFirst ? `As per claim that ${answerText}` : `This occurred on ${answerText}`;
+            } else {
+                sentence = isFirst ? `As per claim that ${answerText}` : `${answerText}`;
+            }
+            
+            return sentence;
+        }
+
+        function copyToClipboard() {
+            const commentText = document.getElementById('generatedComment').value;
+            navigator.clipboard.writeText(commentText).then(() => {
+                const btn = document.getElementById('copyCommentBtn');
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                btn.style.color = '#16a34a';
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                    btn.style.color = '#3b82f6';
+                }, 2000);
+            });
+        }
+
+        function saveWorkLog() {
+            const workLog = {
+                date: new Date().toISOString(),
+                category: currentCategory,
+                claimId: formData.claimId,
+                patientName: formData.patientName,
+                claimAmount: formData.claimAmount,
+                policyNumber: formData.policyNumber,
+                cptCodes: formData.cptCodes,
+                analystName: currentUser.fullName,
+                insuranceCompany: formData.insuranceCompany,
+                agentName: formData.agentName,
+                contactMethod: formData.contactMethod,
+                chatReference: formData.chatReference,
+                eobDate: formData.eobDate,
+                ivrReference: formData.ivrReference,
+                denialCode: formData.denialCode,
+                searchCode: formData.searchCode,
+                answers: formData.answers,
+                comment: formData.generatedComment
+            };
+
+            workedClaims.push(workLog);
+            saveWorkedClaims();
+
+             if (excelWorkbook && selectedClaimIndex >= 0) {
+        updateExcelData(selectedClaimIndex, formData);
+        showImportStatus('info', '<i class="fas fa-info-circle"></i> Excel data updated! Click "Update Excel File" to download.');
+    }
+
+            alert('Work log saved successfully!');
+            resetForm();
+            showStep('basicInfoStep');
+            updateExportButton();
+        }
+
+
+
+        function updateExcelData(rowIndex, data) {
+    if (!excelWorkbook) return;
+    
+    const firstSheet = excelWorkbook.Sheets[excelWorkbook.SheetNames[0]];
+    const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+    
+    if (jsonData[rowIndex]) {
+        const row = jsonData[rowIndex];
+        
+        // Add processed data columns
+        row['Status'] = currentCategory;
+        row['Processed Date'] = new Date().toLocaleDateString('en-US');
+        row['Contact Method'] = data.contactMethod;
+        row['Reference'] = data.callReference || data.chatReference || data.ivrReference || 'N/A';
+        row['Denial Code'] = data.denialCode || 'N/A';
+        row['Comment'] = data.generatedComment;
+        row['Analyst'] = currentUser.fullName;
+        
+        // Update changed fields
+        if (data.claimAmount) row['Claim Amount'] = data.claimAmount;
+        if (data.policyNumber) row['Policy Number'] = data.policyNumber;
+        if (data.insuranceCompany) row['Insurance Company'] = data.insuranceCompany;
+        if (data.cptCodes && data.cptCodes.length > 0) {
+            row['CPT Codes'] = data.cptCodes.join(', ');
+        }
+    }
+    
+    const newSheet = XLSX.utils.json_to_sheet(jsonData);
+    excelWorkbook.Sheets[excelWorkbook.SheetNames[0]] = newSheet;
+}
+
+function downloadUpdatedExcel() {
+    if (!excelWorkbook) {
+        alert('No Excel file has been imported!');
+        return;
+    }
+    
+    try {
+        const timestamp = new Date().toISOString().split('T')[0];
+        const baseName = originalFileName.replace('.xlsx', '').replace('.xls', '');
+        const newFileName = `${baseName}_UPDATED_${timestamp}.xlsx`;
+        
+        XLSX.writeFile(excelWorkbook, newFileName);
+        showImportStatus('success', '<i class="fas fa-check-circle"></i> Downloaded: ' + newFileName);
+    } catch (error) {
+        showImportStatus('error', '<i class="fas fa-exclamation-circle"></i> Error downloading file');
+        console.error('Excel download error:', error);
+    }
+}
+
+
+
+
+        function updateExportButton() {
+            const exportBtn = document.getElementById('exportBtn');
+            const exportText = document.getElementById('exportText');
+            const historyBtn = document.getElementById('historyBtn');
+            const historyText = document.getElementById('historyText');
+            
+            if (workedClaims.length > 0) {
+                exportBtn.classList.remove('hidden');
+                historyBtn.classList.remove('hidden');
+                exportText.textContent = `Export ${workedClaims.length} Claims`;
+                historyText.textContent = `View History (${workedClaims.length})`;
+            } else {
+                exportBtn.classList.add('hidden');
+                historyBtn.classList.add('hidden');
+            }
+        }
+
+        function exportToExcel() {
+            if (workedClaims.length === 0) {
+                alert('No worked claims to export');
+                return;
+            }
+
+            const exportData = workedClaims.map(claim => ({
+                'Date Worked': new Date(claim.date).toLocaleDateString(),
+                'Category': claim.category,
+                'Claim ID': claim.claimId,
+                'Patient Name': claim.patientName,
+                'Policy Number': claim.policyNumber,
+                'Claim Amount': claim.claimAmount,
+                'CPT Codes': claim.cptCodes ? claim.cptCodes.join(', ') : 'N/A',
+                'Analyst': claim.analystName,
+                'Insurance Company': claim.insuranceCompany,
+                'Agent Name': claim.agentName || 'N/A',
+                'Contact Method': claim.contactMethod,
+                'Chat Reference': claim.chatReference || 'N/A',
+                'EOB Date': claim.eobDate || 'N/A',
+                'IVR Reference': claim.ivrReference || 'N/A',
+                'Denial Code': claim.denialCode,
+                'Denial Description': denialCodeQuestions[claim.denialCode]?.description || '',
+                'Comment': claim.comment
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(exportData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Worked Claims");
+            
+            const maxWidth = 50;
+            const wscols = Object.keys(exportData[0]).map(key => ({
+                wch: Math.min(maxWidth, Math.max(key.length, 10))
+            }));
+            ws['!cols'] = wscols;
+
+            XLSX.writeFile(wb, `Claims_WorkLog_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+
+        function openHistoryModal() {
+            renderHistory();
+            document.getElementById('historyModal').classList.add('show');
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('historyModal').classList.remove('show');
+            document.getElementById('historySearchInput').value = '';
+        }
+
+        function renderHistory(filter = '') {
+            const container = document.getElementById('historyContainer');
+            
+            let filteredClaims = workedClaims;
+            
+            if (filter) {
+                const filterLower = filter.toLowerCase();
+                filteredClaims = workedClaims.filter(claim => 
+                    claim.claimId.toLowerCase().includes(filterLower) ||
+                    claim.patientName.toLowerCase().includes(filterLower) ||
+                    claim.insuranceCompany.toLowerCase().includes(filterLower)
+                );
+            }
+
+            if (filteredClaims.length === 0) {
+                container.innerHTML = `
+                    <div class="no-history">
+                        <i class="fas fa-inbox"></i>
+                        <p style="font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem;">No Claims Found</p>
+                        <p>Start working on claims to see them here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredClaims.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            container.innerHTML = filteredClaims.map(claim => {
+                const workDate = new Date(claim.date);
+                const formattedDate = workDate.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric'
+                });
+                const formattedTime = workDate.toLocaleTimeString('en-US', {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                return `
+                    <div class="history-item">
+                        <div class="history-header">
+                            <div>
+                                <h3 style="font-size: 1.125rem; font-weight: 700; color: #1f2937; margin-bottom: 0.25rem;">
+                                    ${claim.claimId}
+                                </h3>
+                                <p style="color: #6b7280; font-size: 0.875rem;">
+                                    ${formattedDate} at ${formattedTime}
+                                </p>
+                            </div>
+                            <span class="history-badge badge-success">Completed</span>
+                        </div>
+                        
+                        <div class="history-detail">
+                            <div class="history-detail-item">
+                                <div class="history-detail-label">Patient Name</div>
+                                <div>${claim.patientName}</div>
+                            </div>
+                            <div class="history-detail-item">
+                                <div class="history-detail-label">Category</div>
+                                <div>${claim.category}</div>
+                            </div>
+                            <div class="history-detail-item">
+                                <div class="history-detail-label">Claim Amount</div>
+                                <div>${claim.claimAmount.toFixed(2)}</div>
+                            </div>
+                            <div class="history-detail-item">
+                                <div class="history-detail-label">Insurance</div>
+                                <div>${claim.insuranceCompany}</div>
+                            </div>
+                            <div class="history-detail-item">
+                                <div class="history-detail-label">Contact Method</div>
+                                <div>${claim.contactMethod}</div>
+                            </div>
+                            <div class="history-detail-item">
+                                <div class="history-detail-label">Denial Code</div>
+                                <div>${claim.denialCode} - ${denialCodeQuestions[claim.denialCode]?.description || 'N/A'}</div>
+                            </div>
+                        </div>
+
+                        <div class="history-comment">
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; color: #374151;">
+                                <i class="fas fa-comment-alt" style="margin-right: 0.5rem;"></i>
+                                Comment:
+                            </div>
+                            ${claim.comment}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterHistory() {
+            const searchValue = document.getElementById('historySearchInput').value;
+            renderHistory(searchValue);
+        }
+
+        document.getElementById('historyModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeHistoryModal();
+            }
+        });
+
+        // Auto-calculation for Allowable Amount
+        (function() {
+            const paidAmountInput = document.getElementById('paidamnt');
+            const praInput = document.getElementById('pra');
+            const allowableInput = document.getElementById('allowamnt');
+            
+            let isManualEdit = false;
+            
+            function calculateAllowableAmount() {
+                if (isManualEdit) return;
+                
+                const paidAmount = parseFloat(paidAmountInput.value) || 0;
+                const praAmount = parseFloat(praInput.value) || 0;
+                
+                if (paidAmount > 0 || praAmount > 0) {
+                    const allowable = paidAmount + praAmount;
+                    allowableInput.value = allowable.toFixed(2);
+                    allowableInput.style.backgroundColor = '#f0f9ff';
+                    allowableInput.style.borderColor = '#7dd3fc';
+                }
+            }
+            
+            paidAmountInput.addEventListener('input', calculateAllowableAmount);
+            praInput.addEventListener('input', calculateAllowableAmount);
+            
+            allowableInput.addEventListener('focus', function() {
+                isManualEdit = true;
+                this.style.backgroundColor = '#ffffff';
+                this.style.borderColor = '#3b82f6';
+            });
+            
+            allowableInput.addEventListener('blur', function() {
+                if (!this.value) {
+                    isManualEdit = false;
+                    calculateAllowableAmount();
+                }
+            });
+        })();
+
+        // Excel Import Functions
+        let originalFileName = '';
+        let excelWorkbook = null;
+        let selectedClaimIndex = -1;
+
+    function handleFileUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    originalFileName = file.name;
+    const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                        excelWorkbook = workbook;
+            
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet);
+                    
+                    if (jsonData.length === 0) {
+                        showImportStatus('error', 'The Excel file is empty or has no data.');
+                        return;
+                    }
+                    
+                    importedClaims = jsonData;
+                    populateClaimSelector(jsonData);
+                    showImportStatus('success', `Successfully imported ${jsonData.length} claim(s) from Excel file.`);
+                    document.getElementById('updateExcelBtn').classList.remove('hidden');
+                    
+                } catch (error) {
+                    showImportStatus('error', 'Error reading Excel file. Please make sure it\'s a valid .xlsx or .xls file.');
+                    console.error('Excel import error:', error);
+                }
+            };
+            
+            reader.readAsArrayBuffer(file);
+        }
+
+        function showImportStatus(type, message) {
+            const statusDiv = document.getElementById('importStatus');
+            statusDiv.className = `import-status ${type}`;
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            statusDiv.innerHTML = `<i class="fas ${icon}"></i>${message}`;
+        }
+
+        function populateClaimSelector(claims) {
+            const selector = document.getElementById('claimSelect');
+            const container = document.getElementById('claimSelector');
+            
+            selector.innerHTML = '<option value="">-- Select a claim to auto-fill --</option>';
+            
+            claims.forEach((claim, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                
+                const claimId = claim['Claim ID'] || claim['ClaimID'] || claim['claim_id'] || '';
+                const patientName = claim['Patient Name'] || claim['PatientName'] || claim['patient_name'] || '';
+                const amount = claim['Claim Amount'] || claim['ClaimAmount'] || claim['claim_amount'] || '';
+                
+                option.textContent = `${claimId} - ${patientName} - $${amount}`;
+                selector.appendChild(option);
+            });
+            
+            container.classList.add('show');
+        }
+
+        function fillClaimData() {
+            const selector = document.getElementById('claimSelect');
+            const selectedIndex = selector.value;
+    
+                if (selectedIndex === '') return;
+    
+                selectedClaimIndex = parseInt(selectedIndex);
+                const claim = importedClaims[selectedIndex];
+            
+            function findValue(possibleKeys) {
+                for (let key of possibleKeys) {
+                    if (claim[key] !== undefined && claim[key] !== null && claim[key] !== '') {
+                        return claim[key];
+                    }
+                }
+                return '';
+            }
+            
+            const claimId = findValue(['Claim ID', 'ClaimID', 'claim_id', 'Claim_ID', 'CLAIM_ID']);
+            const patientName = findValue(['Patient Name', 'PatientName', 'patient_name', 'Patient_Name', 'PATIENT_NAME']);
+            const claimAmount = findValue(['Claim Amount', 'ClaimAmount', 'claim_amount', 'Claim_Amount', 'CLAIM_AMOUNT', 'Amount']);
+            const policyNumber = findValue(['Policy Number', 'PolicyNumber', 'policy_number', 'Policy_Number', 'POLICY_NUMBER']);
+            const insuranceCompany = findValue(['Insurance Company', 'InsuranceCompany', 'insurance_company', 'Insurance_Company', 'INSURANCE_COMPANY', 'Insurance', 'Payer']);
+            const dos = findValue(['Date of Service', 'DOS', 'date_of_service', 'Date_of_Service', 'SERVICE_DATE']);
+            const cptCodes = findValue(['CPT Codes', 'CPT Code', 'CPTCodes', 'cpt_codes', 'CPT', 'Procedure Code']);
+            
+            function fillField(fieldId, value) {
+                const field = document.getElementById(fieldId);
+                if (field && value) {
+                    field.value = value;
+                    field.classList.add('auto-filled');
+                    setTimeout(() => {
+                        field.classList.remove('auto-filled');
+                    }, 2000);
+                }
+            }
+            
+            fillField('claimId', claimId);
+            fillField('patientName', patientName);
+            fillField('claimAmount', claimAmount);
+            fillField('policyNumber', policyNumber);
+            fillField('insuranceCompany', insuranceCompany);
+            
+            if (dos) {
+                const dateField = document.getElementById('dos');
+                if (dateField) {
+                    let formattedDate = dos;
+                    if (typeof dos === 'number') {
+                        const excelDate = new Date((dos - 25569) * 86400 * 1000);
+                        formattedDate = excelDate.toISOString().split('T')[0];
+                    } else if (dos.includes('/')) {
+                        const parts = dos.split('/');
+                        if (parts.length === 3) {
+                            formattedDate = `${parts[2]}-${parts[0].padStart(2, '0')}-${parts[1].padStart(2, '0')}`;
+                        }
+                    }
+                    dateField.value = formattedDate;
+                    dateField.classList.add('auto-filled');
+                    setTimeout(() => dateField.classList.remove('auto-filled'), 2000);
+                }
+            }
+            
+            if (cptCodes) {
+                const cptContainer = document.getElementById('cptContainer');
+                const firstInput = document.querySelector('input[name="cptCodes[]"]');
+                
+                const codes = cptCodes.toString().split(/[,\s]+/).filter(c => c.trim());
+                
+                if (codes.length > 0 && firstInput) {
+                    firstInput.value = codes[0];
+                    firstInput.classList.add('auto-filled');
+                    setTimeout(() => firstInput.classList.remove('auto-filled'), 2000);
+                    
+                    for (let i = 1; i < codes.length; i++) {
+                        const row = document.createElement('div');
+                        row.className = 'cpt-dynamic-row';
+                        row.innerHTML = `
+                            <input type="text" class="form-input cpt-input auto-filled" name="cptCodes[]" value="${codes[i]}" placeholder="Enter CPT Code">
+                            <button type="button" class="btn btn-secondary remove-cpt-btn" title="Remove CPT code">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                        `;
+                        cptContainer.appendChild(row);
+                        
+                        setTimeout(() => {
+                            row.querySelector('.cpt-input').classList.remove('auto-filled');
+                        }, 2000);
+                    }
+                }
+            }
+            
+            showImportStatus('success', `Claim data auto-filled successfully! Please review and add any missing information.`);
+            document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    </script>
+</body>
+</html>

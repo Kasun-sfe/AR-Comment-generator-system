@@ -1,0 +1,4 @@
+cd C:\ClaimsServer
+python -m http.server 8000
+
+http://localhost:8000/claims_assistant_fixed.html
